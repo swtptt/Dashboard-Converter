@@ -1,0 +1,240 @@
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (() => {
+    const root = document.documentElement;
+    const translations = {
+      id: {
+        languageSelector: 'Pilih bahasa',
+        manageData: 'PENGELOLAAN DATA',
+        dashboardTitle: 'Dashboard',
+        dashboardDescription: 'Unggah, bersihkan, dan kelola data dalam satu tempat.',
+        cleaningActive: 'Cleaning otomatis aktif',
+        uploadData: 'Unggah data',
+        uploadDescription: 'Data akan dibersihkan otomatis setelah file diproses.',
+        chooseFile: 'Pilih file',
+        noFileSelected: 'Belum ada file dipilih',
+        uploadFile: 'Unggah file',
+        supportedFormats: 'Format yang didukung: TXT, CSV, XLS, XLSX.',
+        savedData: 'Data tersimpan',
+        savedDataDescription: 'Temukan dan kelola data yang sudah diunggah.',
+        downloadCsv: 'Unduh CSV',
+        deleteSelected: 'Hapus pilihan',
+        resetData: 'Reset data',
+        confirmReset: 'Yakin ingin menghapus semua data?',
+        confirmDelete: 'Yakin ingin menghapus data yang dipilih?',
+        column: 'Kolom',
+        chooseColumn: 'Pilih kolom',
+        keyword: 'Kata kunci',
+        searchPlaceholder: 'Cari data...',
+        search: 'Cari',
+        resetFilter: 'Reset filter',
+        selectAll: 'Pilih semua data',
+        selectRow: 'Pilih baris data',
+        emptyData: 'Belum ada data untuk ditampilkan.',
+        showing: 'Menampilkan',
+        of: 'dari',
+        entries: 'data',
+        pagination: 'Navigasi halaman',
+        previousPage: 'Halaman sebelumnya',
+        nextPage: 'Halaman berikutnya',
+        tableHorizontalScroll: 'Gulir tabel secara horizontal',
+        darkMode: 'Mode gelap',
+        lightMode: 'Mode terang',
+        enableDark: 'Aktifkan mode gelap',
+        enableLight: 'Aktifkan mode terang',
+        logout: 'Keluar',
+        loginEyebrow: 'DASHBOARD CONVERTER',
+        welcome: 'Selamat datang',
+        loginDescription: 'Masuk untuk melanjutkan ke pengelolaan data.',
+        loginError: 'Username atau password salah.',
+        username: 'Username',
+        usernamePlaceholder: 'Masukkan username',
+        password: 'Password',
+        passwordPlaceholder: 'Masukkan password',
+        login: 'Masuk'
+      },
+      en: {
+        languageSelector: 'Choose language',
+        manageData: 'DATA MANAGEMENT',
+        dashboardTitle: 'Dashboard',
+        dashboardDescription: 'Upload, clean, and manage your data in one place.',
+        cleaningActive: 'Automatic cleaning is on',
+        uploadData: 'Upload data',
+        uploadDescription: 'Your data will be cleaned automatically after upload.',
+        chooseFile: 'Choose file',
+        noFileSelected: 'No file selected',
+        uploadFile: 'Upload file',
+        supportedFormats: 'Supported formats: TXT, CSV, XLS, XLSX.',
+        savedData: 'Saved data',
+        savedDataDescription: 'Find and manage your uploaded data.',
+        downloadCsv: 'Download CSV',
+        deleteSelected: 'Delete selected',
+        resetData: 'Reset data',
+        confirmReset: 'Are you sure you want to delete all data?',
+        confirmDelete: 'Are you sure you want to delete the selected data?',
+        column: 'Column',
+        chooseColumn: 'Choose a column',
+        keyword: 'Keyword',
+        searchPlaceholder: 'Search data...',
+        search: 'Search',
+        resetFilter: 'Clear filter',
+        selectAll: 'Select all data',
+        selectRow: 'Select data row',
+        emptyData: 'There is no data to display.',
+        showing: 'Showing',
+        of: 'of',
+        entries: 'entries',
+        pagination: 'Page navigation',
+        previousPage: 'Previous page',
+        nextPage: 'Next page',
+        tableHorizontalScroll: 'Scroll table horizontally',
+        darkMode: 'Dark mode',
+        lightMode: 'Light mode',
+        enableDark: 'Enable dark mode',
+        enableLight: 'Enable light mode',
+        logout: 'Log out',
+        loginEyebrow: 'DASHBOARD CONVERTER',
+        welcome: 'Welcome',
+        loginDescription: 'Sign in to continue to data management.',
+        loginError: 'Incorrect username or password.',
+        username: 'Username',
+        usernamePlaceholder: 'Enter your username',
+        password: 'Password',
+        passwordPlaceholder: 'Enter your password',
+        login: 'Sign in'
+      }
+    };
+
+    let language = 'id';
+    try {
+      const savedLanguage = localStorage.getItem('dashboard-language');
+      if (savedLanguage === 'en' || savedLanguage === 'id') language = savedLanguage;
+    } catch (error) {
+      console.warn('Pilihan bahasa tidak dapat dibaca dari browser ini.', error);
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    const languageSelect = document.getElementById('languageSelect');
+    const updateThemeButton = () => {
+      if (!themeToggle) return;
+      const dark = root.dataset.bsTheme === 'dark';
+      themeToggle.setAttribute('aria-label', translations[language][dark ? 'enableLight' : 'enableDark']);
+      themeToggle.querySelector('.theme-toggle-icon').textContent = dark ? '☀' : '☾';
+      themeToggle.querySelector('.theme-toggle-label').textContent = translations[language][dark ? 'lightMode' : 'darkMode'];
+    };
+
+    const applyLanguage = () => {
+      const dictionary = translations[language];
+      root.lang = language;
+      document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.dataset.i18n;
+        if (dictionary[key]) element.textContent = dictionary[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+        const key = element.dataset.i18nPlaceholder;
+        if (dictionary[key]) element.placeholder = dictionary[key];
+      });
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+        const key = element.dataset.i18nAriaLabel;
+        if (dictionary[key]) element.setAttribute('aria-label', dictionary[key]);
+      });
+
+      const fileInput = document.getElementById('uploadFile');
+      const selectedFileName = document.getElementById('selectedFileName');
+      if (fileInput && selectedFileName && !fileInput.files.length) {
+        selectedFileName.textContent = dictionary.noFileSelected;
+      }
+
+      if (languageSelect) languageSelect.value = language;
+      updateThemeButton();
+    };
+
+    applyLanguage();
+    if (languageSelect) {
+      languageSelect.addEventListener('change', () => {
+        language = languageSelect.value === 'en' ? 'en' : 'id';
+        try {
+          localStorage.setItem('dashboard-language', language);
+        } catch (error) {
+          console.warn('Pilihan bahasa tidak dapat disimpan di browser ini.', error);
+        }
+        applyLanguage();
+      });
+    }
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const theme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+        root.dataset.bsTheme = theme;
+        try {
+          localStorage.setItem('dashboard-theme', theme);
+        } catch (error) {
+          console.warn('Pilihan tema tidak dapat disimpan di browser ini.', error);
+        }
+        updateThemeButton();
+      });
+    }
+
+    const checkAll = document.getElementById('checkAll');
+    if (checkAll) {
+      checkAll.addEventListener('change', () => {
+        document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+          checkbox.checked = checkAll.checked;
+        });
+      });
+    }
+
+    const tableScrollTop = document.getElementById('tableScrollTop');
+    const tableScrollContent = document.getElementById('tableScrollContent');
+    const tableScrollSpacer = document.getElementById('tableScrollSpacer');
+    if (tableScrollTop && tableScrollContent && tableScrollSpacer) {
+      const updateTableScrollbar = () => {
+        tableScrollSpacer.style.width = `${tableScrollContent.scrollWidth}px`;
+        tableScrollTop.classList.toggle(
+          'is-overflowing',
+          tableScrollContent.scrollWidth > tableScrollContent.clientWidth
+        );
+        tableScrollTop.scrollLeft = tableScrollContent.scrollLeft;
+      };
+
+      tableScrollTop.addEventListener('scroll', () => {
+        if (tableScrollContent.scrollLeft !== tableScrollTop.scrollLeft) {
+          tableScrollContent.scrollLeft = tableScrollTop.scrollLeft;
+        }
+      }, { passive: true });
+
+      tableScrollContent.addEventListener('scroll', () => {
+        if (tableScrollTop.scrollLeft !== tableScrollContent.scrollLeft) {
+          tableScrollTop.scrollLeft = tableScrollContent.scrollLeft;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', updateTableScrollbar);
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(updateTableScrollbar).observe(tableScrollContent);
+      }
+      updateTableScrollbar();
+    }
+
+    const fileInput = document.getElementById('uploadFile');
+    const selectedFileName = document.getElementById('selectedFileName');
+    if (fileInput && selectedFileName) {
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+          selectedFileName.removeAttribute('data-i18n');
+          selectedFileName.textContent = fileInput.files[0].name;
+        } else {
+          selectedFileName.dataset.i18n = 'noFileSelected';
+          selectedFileName.textContent = translations[language].noFileSelected;
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-confirm-i18n]').forEach(form => {
+      form.addEventListener('submit', event => {
+        const message = translations[language][form.dataset.confirmI18n];
+        if (message && !window.confirm(message)) event.preventDefault();
+      });
+    });
+  })();
+</script>

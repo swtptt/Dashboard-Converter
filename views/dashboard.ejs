@@ -1,0 +1,139 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow" data-i18n="manageData">PENGELOLAAN DATA</p>
+    <h1 data-i18n="dashboardTitle">Dashboard</h1>
+    <p class="page-description" data-i18n="dashboardDescription">Unggah, bersihkan, dan kelola data dalam satu tempat.</p>
+  </div>
+  <span class="status-badge"><span class="status-dot"></span><span data-i18n="cleaningActive">Cleaning otomatis aktif</span></span>
+</section>
+
+<section class="surface upload-panel" aria-labelledby="uploadTitle">
+  <div class="section-heading">
+    <div>
+      <h2 id="uploadTitle" data-i18n="uploadData">Unggah data</h2>
+      <p data-i18n="uploadDescription">Data akan dibersihkan otomatis setelah file diproses.</p>
+    </div>
+  </div>
+  <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+    <div class="file-input-wrap">
+      <input id="uploadFile" type="file" name="file" accept=".txt,.csv,.xls,.xlsx" required>
+      <label class="file-picker-button" for="uploadFile" data-i18n="chooseFile">Pilih file</label>
+      <span id="selectedFileName" class="selected-file-name" aria-live="polite" data-i18n="noFileSelected">Belum ada file dipilih</span>
+    </div>
+    <button type="submit" class="btn btn-primary upload-button" data-i18n="uploadFile">Unggah file</button>
+  </form>
+  <p class="form-hint" data-i18n="supportedFormats">Format yang didukung: TXT, CSV, XLS, XLSX.</p>
+</section>
+
+<section class="surface data-panel" aria-labelledby="dataTitle">
+  <div class="data-panel-top">
+    <div class="section-heading">
+      <div>
+        <h2 id="dataTitle" data-i18n="savedData">Data tersimpan</h2>
+        <p data-i18n="savedDataDescription">Temukan dan kelola data yang sudah diunggah.</p>
+      </div>
+    </div>
+    <div class="data-actions">
+      <a href="/download" class="btn btn-outline-primary" data-i18n="downloadCsv">Unduh CSV</a>
+      <button type="submit" form="deleteForm" class="btn btn-outline-danger" data-i18n="deleteSelected">Hapus pilihan</button>
+      <form id="resetForm" action="/reset" method="POST" data-confirm-i18n="confirmReset">
+        <button type="submit" class="btn btn-outline-secondary" data-i18n="resetData">Reset data</button>
+      </form>
+    </div>
+  </div>
+
+  <form method="GET" action="/" class="filter-form">
+    <div class="filter-field">
+      <label class="form-label" for="filterField" data-i18n="column">Kolom</label>
+      <select id="filterField" name="field" class="form-select">
+        <option value="" data-i18n="chooseColumn">Pilih kolom</option>
+        <% headers.forEach(h => { %>
+          <option value="<%= h %>" <%= selectedField === h ? 'selected' : '' %>>
+            <%= h.charAt(0).toUpperCase() + h.slice(1).replace(/_/g, ' ') %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="filter-query">
+      <label class="form-label" for="filterQuery" data-i18n="keyword">Kata kunci</label>
+      <input id="filterQuery" type="search" name="q" class="form-control"
+        placeholder="Cari data..." data-i18n-placeholder="searchPlaceholder" value="<%= searchQuery %>">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary" data-i18n="search">Cari</button>
+      <% if (selectedField && searchQuery) { %>
+        <a href="/" class="btn btn-outline-secondary" data-i18n="resetFilter">Reset filter</a>
+      <% } %>
+    </div>
+  </form>
+
+  <form id="deleteForm" action="/delete-selected" method="POST" data-confirm-i18n="confirmDelete">
+    <div class="table-scroll-top" id="tableScrollTop" role="region" tabindex="0"
+      aria-label="Gulir tabel secara horizontal" data-i18n-aria-label="tableHorizontalScroll">
+      <div class="table-scroll-spacer" id="tableScrollSpacer"></div>
+    </div>
+    <div class="table-responsive data-table-wrap" id="tableScrollContent">
+      <table class="table table-hover align-middle data-table">
+        <thead>
+          <tr>
+            <th class="select-column">
+              <input class="form-check-input" type="checkbox" id="checkAll" aria-label="Pilih semua data" data-i18n-aria-label="selectAll">
+            </th>
+            <% headers.forEach(h => { %>
+              <th scope="col" class="<%= h.toLowerCase() === 'id' ? 'id-column' : '' %>"><%= h.charAt(0).toUpperCase() + h.slice(1).replace(/_/g, ' ') %></th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (data && data.length > 0) { %>
+            <% data.forEach(row => { %>
+              <tr>
+                <td><input class="form-check-input row-checkbox" type="checkbox" name="ids"
+                  value="<%= row.id %>" aria-label="Pilih baris data" data-i18n-aria-label="selectRow"></td>
+                <% headers.forEach(h => { %>
+                  <td class="<%= h.toLowerCase() === 'id' ? 'id-column' : '' %>"><%= row[h] || '—' %></td>
+                <% }) %>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="<%= headers.length + 1 %>" class="empty-state" data-i18n="emptyData">Belum ada data untuk ditampilkan.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </form>
+
+  <div class="table-footer">
+    <p class="results-count">
+      <span data-i18n="showing">Menampilkan</span>
+      <strong><%= startIndex %>–<%= endIndex %></strong>
+      <span data-i18n="of">dari</span>
+      <strong><%= totalData %></strong>
+      <span data-i18n="entries">data</span>
+    </p>
+    <% if (totalPages > 1) { %>
+      <nav aria-label="Navigasi halaman" data-i18n-aria-label="pagination">
+        <ul class="pagination">
+          <% if (currentPage > 1) { %>
+            <li class="page-item">
+              <a class="page-link" href="/?page=<%= currentPage - 1 %><% if (selectedField && searchQuery) { %>&amp;field=<%= encodeURIComponent(selectedField) %>&amp;q=<%= encodeURIComponent(searchQuery) %><% } %>" aria-label="Halaman sebelumnya" data-i18n-aria-label="previousPage">‹</a>
+            </li>
+          <% } %>
+          <% const range = 2; const startPage = Math.max(1, currentPage - range); const endPage = Math.min(totalPages, currentPage + range); %>
+          <% for (let i = startPage; i <= endPage; i++) { %>
+            <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+              <a class="page-link" href="/?page=<%= i %><% if (selectedField && searchQuery) { %>&amp;field=<%= encodeURIComponent(selectedField) %>&amp;q=<%= encodeURIComponent(searchQuery) %><% } %>" <%= i === currentPage ? 'aria-current="page"' : '' %>><%= i %></a>
+            </li>
+          <% } %>
+          <% if (currentPage < totalPages) { %>
+            <li class="page-item">
+              <a class="page-link" href="/?page=<%= currentPage + 1 %><% if (selectedField && searchQuery) { %>&amp;field=<%= encodeURIComponent(selectedField) %>&amp;q=<%= encodeURIComponent(searchQuery) %><% } %>" aria-label="Halaman berikutnya" data-i18n-aria-label="nextPage">›</a>
+            </li>
+          <% } %>
+        </ul>
+      </nav>
+    <% } %>
+  </div>
+</section>

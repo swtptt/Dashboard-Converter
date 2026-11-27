@@ -1,0 +1,23 @@
+<section class="login-shell">
+  <div class="surface login-panel">
+    <p class="eyebrow" data-i18n="loginEyebrow">DASHBOARD CONVERTER</p>
+    <h1 data-i18n="welcome">Selamat datang</h1>
+    <p class="page-description" data-i18n="loginDescription">Masuk untuk melanjutkan ke pengelolaan data.</p>
+    <% if (error) { %>
+      <div class="alert alert-danger" role="alert" data-i18n="loginError"><%= error %></div>
+    <% } %>
+    <form method="POST" action="/login" class="login-form">
+      <div>
+        <label for="username" class="form-label" data-i18n="username">Username</label>
+        <input id="username" type="text" name="username" class="form-control"
+          placeholder="Masukkan username" data-i18n-placeholder="usernamePlaceholder" autocomplete="username" required>
+      </div>
+      <div>
+        <label for="password" class="form-label" data-i18n="password">Password</label>
+        <input id="password" type="password" name="password" class="form-control"
+          placeholder="Masukkan password" data-i18n-placeholder="passwordPlaceholder" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary w-100" type="submit" data-i18n="login">Masuk</button>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+<header class="app-navbar">
+  <div class="navbar-inner">
+    <a class="brand" href="/" aria-label="Dashboard Converter">
+      <img src="/assets/telkomsel.png" alt="" class="brand-logo">
+      <span>Dashboard<span class="brand-muted"> Converter</span></span>
+    </a>
+    <div class="navbar-actions">
+      <label class="visually-hidden" for="languageSelect" data-i18n="languageSelector">Pilih bahasa</label>
+      <select class="language-select" id="languageSelect" aria-label="Pilih bahasa" data-i18n-aria-label="languageSelector">
+        <option value="id">ID</option>
+        <option value="en">EN</option>
+      </select>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan mode gelap">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label" data-i18n="darkMode">Mode gelap</span>
+      </button>
+      <% if (title !== 'Login') { %>
+        <a class="logout-link" href="/logout" data-i18n="logout">Keluar</a>
+      <% } %>
+    </div>
+  </div>
+</header>
